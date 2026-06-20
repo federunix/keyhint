@@ -24,7 +24,16 @@ from typing import Literal, TypeVar, cast
 
 from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk
 
-from keyhint import __version__, binding, config, context, css, headerbar, search, sheets
+from keyhint import (
+    __version__,
+    binding,
+    config,
+    context,
+    css,
+    headerbar,
+    search,
+    sheets,
+)
 
 logger = logging.getLogger("keyhint")
 
