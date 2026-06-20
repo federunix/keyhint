@@ -24,6 +24,12 @@ classifiers = [
 ]
 dependencies = ["PyGObject>=3.42.2"]
 
+[tool.hatch.build.targets.wheel]
+packages = ["keyhint"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/keyhint"]
+
 [project.urls]
 Documentation = "https://github.com/dynobo/keyhint#readme"
 Issues = "https://github.com/dynobo/keyhint/issues"

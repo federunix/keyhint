@@ -18,7 +18,7 @@ Linux._**
 - GTK 4.12+ (shipped since Ubuntu 23.10) + related dev packages:
   ```sh
   sudo apt-get install \
-     libgirepository1.0-dev \
+     girepository-2.0-dev \
      libcairo2-dev \
      python3-gi \
      gobject-introspection \
@@ -41,6 +41,10 @@ Linux._**
 - If KeyHint is launched via hotkey, it detects the current active application and shows
   the appropriate hints. (This feature won't work reliably when KeyHint ist started via
   Menu or Launcher.)
+- Use the **search field** to filter the cheatsheet dropdown by application name and to
+  filter shortcuts within the active sheet. Examples: `vim` selects the vim cheatsheet;
+  `vim copy` selects vim and shows shortcuts containing `copy`; `Ctrl+s` focuses the
+  cheatsheet dropdown.
 
 ## CLI Options
 
@@ -162,9 +166,23 @@ gc = "Goto code tab"
 # ...
 ```
 
+## Development
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, running tests, and release workflow.
+
+Quick start for contributors:
+
+```sh
+uv sync --dev
+uv run pytest
+uv run pre-commit run --all-files
+uv run keyhint
+```
+
 ## Contribute
 
-I'm happy about any contribution! Especially I would appreciate submissions to improve
+I'm happy about any contribution! See [CONTRIBUTING.md](CONTRIBUTING.md) for details.
+Especially I would appreciate submissions to improve
 the
 [shipped cheatsheets](https://github.com/dynobo/keyhint/tree/main/keyhint/config).
 (The current set are the cheatsheets I personally use).

@@ -24,7 +24,7 @@ from typing import Literal, TypeVar, cast
 
 from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk
 
-from keyhint import __version__, binding, config, context, css, headerbar, sheets
+from keyhint import __version__, binding, config, context, css, headerbar, search, sheets
 
 logger = logging.getLogger("keyhint")
 
@@ -384,93 +384,22 @@ class KeyhintWindow(Gtk.ApplicationWindow):
         """Get selected sheet and render it in the UI."""
         self.show_sheet(sheet_id=state.get_string())
 
-    def _normalized_sheet_queries(self, query: str) -> set[str]:
-        """Return normalized variants of a query for cheatsheet ID matching."""
-        normalized = query.lower()
-        return {normalized, normalized.replace(" ", "-"), normalized.replace(" ", "")}
-
-    def _sheet_ids_matching_query(self, query: str) -> list[str]:
-        """Return sheet IDs matching a cheatsheet selection query."""
-        if not query:
-            return self.sheet_ids
-
-        queries = self._normalized_sheet_queries(query)
-        return [
-            sheet_id
-            for sheet_id in self.sheet_ids
-            if any(part in sheet_id.lower() for part in queries)
-        ]
-
-    def _pick_best_sheet_id(self, query: str, matches: list[str]) -> str:
-        """Pick the best sheet ID from candidates for a selection query."""
-        normalized = query.lower()
-        for sheet_id in matches:
-            if sheet_id.lower() == normalized:
-                return sheet_id
-        for sheet_id in matches:
-            if sheet_id.lower().startswith(normalized):
-                return sheet_id
-        normalized_hyphen = normalized.replace(" ", "-")
-        for sheet_id in matches:
-            if sheet_id.lower().startswith(normalized_hyphen):
-                return sheet_id
-        return matches[0]
-
     def parse_search(self) -> tuple[str | None, list[str]]:
-        """Split search text into cheatsheet selection and binding filter terms.
-
-        Examples:
-            "vim" -> ("vim", [])
-            "vim copy" -> ("vim", ["copy"])
-            "copy" -> (None, ["copy"])  # filter bindings on current sheet
-        """
-        terms = self.search_text.strip().split()
-        if not terms:
-            return None, []
-
-        best_sheet_id: str | None = None
-        consumed_terms = 0
-
-        for count in range(1, len(terms) + 1):
-            query = " ".join(terms[:count])
-            matches = self._sheet_ids_matching_query(query)
-            if matches:
-                best_sheet_id = self._pick_best_sheet_id(query, matches)
-                consumed_terms = count
-
-        binding_terms = [term.lower() for term in terms[consumed_terms:]]
-        return best_sheet_id, binding_terms
+        """Split search text into cheatsheet selection and binding filter terms."""
+        return search.parse_search_text(self.search_text, self.sheet_ids)
 
     def get_matching_sheet_ids(self) -> list[str]:
         """Return sheet IDs matching the cheatsheet portion of the search text."""
-        if not self.search_text:
-            return self.sheet_ids
-
-        sheet_id, binding_terms = self.parse_search()
-        terms = self.search_text.strip().split()
-
-        if binding_terms and sheet_id is not None:
-            sheet_term_count = len(terms) - len(binding_terms)
-            if sheet_term_count > 0:
-                return self._sheet_ids_matching_query(
-                    " ".join(terms[:sheet_term_count]).lower()
-                )
-
-        matches = self._sheet_ids_matching_query(self.search_text.strip().lower())
-        if matches:
-            return matches
-
-        return self.sheet_ids
+        return search.get_matching_sheet_ids(self.search_text, self.sheet_ids)
 
     def pick_sheet_id_for_search(self) -> str:
         """Pick the sheet ID for the current search text."""
-        if not self.search_text:
-            return self.initial_sheet_id
-
-        sheet_id, _ = self.parse_search()
-        if sheet_id is not None:
-            return sheet_id
-        return self.get_current_sheet_id()
+        return search.pick_sheet_id_for_search(
+            self.search_text,
+            self.sheet_ids,
+            self.initial_sheet_id,
+            self.get_current_sheet_id(),
+        )
 
     def select_sheet_by_id(self, sheet_id: str) -> None:
         """Switch to the cheatsheet with the given ID."""
@@ -906,11 +835,9 @@ class KeyhintWindow(Gtk.ApplicationWindow):
         item.set_child(child)
 
     def bindings_match_func(self, bindings_row: binding.Row) -> bool:
-        if not self.binding_filter_terms:
-            return True
-
-        filter_text = bindings_row.filter_text.lower()
-        return all(term in filter_text for term in self.binding_filter_terms)
+        return search.binding_matches(
+            self.binding_filter_terms, bindings_row.filter_text
+        )
 
     def show_sheet(self, sheet_id: str) -> None:
         """Clear sheet container and populate it with the selected sheet."""
