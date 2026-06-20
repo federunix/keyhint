@@ -18,7 +18,7 @@ Linux._**
 - GTK 4.12+ (shipped since Ubuntu 23.10) + related dev packages:
   ```sh
   sudo apt-get install \
-     girepository-2.0-dev \
+     libgirepository-2.0-dev \
      libcairo2-dev \
      python3-gi \
      gobject-introspection \

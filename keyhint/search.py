@@ -15,11 +15,18 @@ def sheet_ids_matching_query(query: str, sheet_ids: list[str]) -> list[str]:
         return sheet_ids
 
     queries = normalized_sheet_queries(query)
-    return [
-        sheet_id
-        for sheet_id in sheet_ids
-        if any(part in sheet_id.lower() for part in queries)
-    ]
+    matches = []
+    for sheet_id in sheet_ids:
+        sheet_lower = sheet_id.lower()
+        segments = sheet_lower.replace("_", "-").split("-")
+        if any(
+            sheet_lower == part
+            or sheet_lower.startswith(part)
+            or any(segment == part or segment.startswith(part) for segment in segments)
+            for part in queries
+        ):
+            matches.append(sheet_id)
+    return matches
 
 
 def pick_best_sheet_id(query: str, matches: list[str]) -> str:

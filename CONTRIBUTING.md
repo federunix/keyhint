@@ -9,7 +9,7 @@ Install the same system packages required to build PyGObject against GTK 4:
 
 ```sh
 sudo apt-get install \
-  girepository-2.0-dev \
+  libgirepository-2.0-dev \
   libcairo2-dev \
   python3-gi \
   gobject-introspection \
@@ -18,12 +18,27 @@ sudo apt-get install \
 
 You also need [uv](https://docs.astral.sh/uv/) and Python 3.11+.
 
+On Ubuntu 24.04, PyGObject 3.54 requires `libgirepository-2.0-dev` (not the older
+`libgirepository1.0-dev` alone).
+
 ## Local setup
+
+Use the project's virtual environment, not one from another repo. If your shell
+prompt shows a different `.venv`, run `deactivate` first (or `unset VIRTUAL_ENV`).
 
 ```sh
 git clone https://github.com/dynobo/keyhint.git
 cd keyhint
 uv sync --dev
+```
+
+If `uv sync` fails while building `pygobject`, install the system packages above.
+As a fallback when system `python3-gi` is already installed:
+
+```sh
+uv venv --system-site-packages
+uv pip install -e . --no-deps
+uv pip install pytest pytest-cov coverage pre-commit ruff mypy mdformat types-toml
 ```
 
 Run the app from the repository root:
